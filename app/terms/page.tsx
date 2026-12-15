@@ -12,7 +12,7 @@ import {
 export const metadata: Metadata = {
   title: "Terms of Service | NovaAI",
   description:
-    "The terms for using NovaAI: the 14-day free trial, the Starter and Growth subscriptions, billing, cancellation, call recording and your responsibilities.",
+    "The terms for using NovaAI: the 7-day free trial, the Starter and Growth subscriptions, billing, cancellation, call recording and your responsibilities.",
 };
 
 const SUPPORT = "support@getnovaai.app";

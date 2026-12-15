@@ -15,7 +15,7 @@ import {
 import { openCheckout, paddleConfigured } from "@/lib/paddle";
 import { formatDay, planNames } from "@/lib/usage";
 import { createClient } from "@/lib/supabase/client";
-import { MIN_BILLABLE_CALL_SECONDS, TRIAL_DAYS, dispatcherPlan } from "@/lib/dispatcher/plans";
+import { MIN_BILLABLE_CALL_SECONDS, TRIAL_CALLS, TRIAL_DAYS, dispatcherPlan } from "@/lib/dispatcher/plans";
 
 const SUPPORT = "support@getnovaai.app";
 const link =
@@ -46,6 +46,8 @@ export default function BillingPage() {
     businessId: null,
     calls: null,
   });
+  // The free trial starts when the shop's Jessica line is set up (businesses.created_at).
+  const [trial, setTrial] = useState<{ endsAt: number; daysLeft: number; callsUsed: number } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -53,16 +55,34 @@ export default function BillingPage() {
     const monthStart = new Date();
     monthStart.setUTCDate(1);
     monthStart.setUTCHours(0, 0, 0, 0);
+    const minBillableMs = MIN_BILLABLE_CALL_SECONDS * 1000;
     Promise.all([
-      db.from("businesses").select("id").order("created_at").limit(1),
+      db.from("businesses").select("id, created_at").order("created_at").limit(1),
       db
         .from("calls")
         .select("call_id", { count: "exact", head: true })
         .gte("created_at", monthStart.toISOString())
-        .gt("duration_ms", MIN_BILLABLE_CALL_SECONDS * 1000),
-    ]).then(([biz, calls]) => {
+        .gt("duration_ms", minBillableMs),
+    ]).then(async ([biz, calls]) => {
       if (!live) return;
-      setLine({ businessId: biz.data?.[0]?.id ?? null, calls: calls.error ? null : calls.count ?? 0 });
+      const first = biz.data?.[0] as { id: string; created_at: string } | undefined;
+      setLine({ businessId: first?.id ?? null, calls: calls.error ? null : calls.count ?? 0 });
+      if (!first) return;
+      const startedAt = new Date(first.created_at).getTime();
+      const endsAt = startedAt + TRIAL_DAYS * 24 * 60 * 60 * 1000;
+      const trialCalls = await db
+        .from("calls")
+        .select("call_id", { count: "exact", head: true })
+        .eq("business_id", first.id)
+        .gte("created_at", first.created_at)
+        .gt("duration_ms", minBillableMs);
+      if (!live) return;
+      const now = Date.now();
+      setTrial({
+        endsAt,
+        daysLeft: Math.max(0, Math.ceil((endsAt - now) / (24 * 60 * 60 * 1000))),
+        callsUsed: trialCalls.error ? 0 : trialCalls.count ?? 0,
+      });
     });
     return () => {
       live = false;
@@ -260,6 +280,20 @@ export default function BillingPage() {
                 </span>
                 <span className="text-[15px] text-mist">no paid plan yet</span>
               </p>
+              {trial && (
+                <p className="mt-6 max-w-[48ch] rounded-2xl border border-white/10 bg-ink/50 px-5 py-4 text-[15px] leading-relaxed">
+                  {trial.daysLeft > 0 && trial.callsUsed < TRIAL_CALLS ? (
+                    <>
+                      <span className="font-medium">Free trial: {trial.daysLeft} {trial.daysLeft === 1 ? "day" : "days"} left</span>
+                      <span className="text-mist">
+                        {" "}(ends {formatDay(new Date(trial.endsAt).toISOString())}) · {trial.callsUsed} of {TRIAL_CALLS} calls used
+                      </span>
+                    </>
+                  ) : (
+                    <span className="font-medium">Your free trial has ended. Choose a plan to keep Jessica answering your calls.</span>
+                  )}
+                </p>
+              )}
               <p className="mt-6 max-w-[48ch] text-[15px] leading-relaxed text-mist">
                 {lapsed
                   ? `Your ${planNames[credits!.plan]} subscription is ${credits!.subscriptionStatus ?? "inactive"}. Choose a plan below to start again. `
@@ -290,6 +324,12 @@ export default function BillingPage() {
               <dt className="text-mist">Calls included each month</dt>
               <dd className="tabular-nums">{included ?? "Choose a plan"}</dd>
             </div>
+            {!paid && trial && (
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-mist">Trial calls used</dt>
+                <dd className="tabular-nums">{trial.callsUsed} of {TRIAL_CALLS}</dd>
+              </div>
+            )}
           </dl>
         </section>
       </div>

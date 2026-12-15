@@ -7,7 +7,7 @@ export const CALL_DETAIL_COLUMNS =
   "call_id, created_at, started_at, duration_ms, from_number, to_number, outcome, customer_name, summary, user_sentiment, recording_url, transcript, analysis, sms_status, sms_to, sms_body, sms_error, email_status, email_to, email_subject, email_error, caller_sms_status, caller_sms_to, caller_sms_body, caller_sms_error";
 
 export const BUSINESS_SETTINGS_COLUMNS =
-  "id, name, retell_agent_id, owner_phone, sms_enabled, notify_email, email_enabled, caller_sms_enabled, caller_sms_booked_template, caller_sms_followup_template, followup_link";
+  "id, name, retell_agent_id, owner_phone, jessica_phone, sms_enabled, notify_email, email_enabled, caller_sms_enabled, caller_sms_booked_template, caller_sms_followup_template, followup_link";
 
 /** +15125550148 -> (512) 555-0148 */
 export function phone(n: string) {

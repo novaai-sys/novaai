@@ -7,6 +7,7 @@ import Switch from "@/components/dashboard/Switch";
 import { createClient } from "@/lib/supabase/client";
 import type { BusinessRow } from "@/lib/types";
 import { BUSINESS_SETTINGS_COLUMNS, phone } from "@/components/dashboard/calls/shared";
+import ForwardingGuide from "@/components/dashboard/ForwardingGuide";
 import {
   DEFAULT_BOOKED_TEMPLATE,
   DEFAULT_FOLLOWUP_TEMPLATE,
@@ -134,6 +135,8 @@ function LineSettings({ business, showAgent }: { business: BusinessRow; showAgen
   return (
     <form onSubmit={save} onChange={touch} className="space-y-10" noValidate>
       {showAgent && <p className="text-[13px] text-mist">Line {business.retell_agent_id}</p>}
+
+      <ForwardingGuide jessicaPhone={business.jessica_phone} />
 
       <Section title="Your business" summary="The name Jessica uses in texts and emails.">
         <label className="block max-w-[28rem] text-[14px] text-mist">

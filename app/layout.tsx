@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "NovaAI: AI dispatcher for HVAC and plumbing shops",
   description:
-    "Jessica, NovaAI's AI dispatcher, answers the calls you miss 24/7, books the job, handles emergencies safely and texts you the details. Try her free for 14 days.",
+    "Jessica, NovaAI's AI dispatcher, answers the calls you miss 24/7, books the job, handles emergencies safely and texts you the details. Try her free for 7 days.",
 };
 
 export default function RootLayout({

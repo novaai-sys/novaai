@@ -87,6 +87,7 @@ export type BusinessRow = {
   name: string;
   retell_agent_id: string;
   owner_phone: string | null;
+  jessica_phone: string | null;
   sms_enabled: boolean;
   notify_email: string | null;
   email_enabled: boolean;

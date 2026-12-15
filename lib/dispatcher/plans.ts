@@ -30,7 +30,7 @@ export type DispatcherPlan = {
   popular?: boolean;
 };
 
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 7;
 export const TRIAL_CALLS = 50;
 /** Calls shorter than this don't count towards a plan (hang-ups, wrong numbers, spam). */
 export const MIN_BILLABLE_CALL_SECONDS = 20;
@@ -39,7 +39,7 @@ export const dispatcherPlans: DispatcherPlan[] = [
   {
     id: "trial",
     name: "Free trial",
-    tagline: "Jessica on your real calls for two weeks",
+    tagline: "Jessica on your real calls for a week",
     price: { monthly: 0, annual: 0 },
     calls: TRIAL_CALLS,
     features: [

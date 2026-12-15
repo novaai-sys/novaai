@@ -91,7 +91,7 @@ for HVAC and plumbing shops. Calls run on Retell AI with Telnyx numbers.
 - `/` and `/pricing` sell the dispatcher. Plans are in
   `lib/dispatcher/plans.ts`, the single source for prices and call limits:
   Starter $249/mo ($199/mo annual, 150 calls), Growth $449/mo ($359/mo
-  annual, 300 calls), free trial 14 days or 50 calls. `lib/plans.ts` builds
+  annual, 300 calls), free trial 7 days or 50 calls. `lib/plans.ts` builds
   the billing dashboard's plans from it.
   Every plan button opens the trial form; setup is done for each shop.
 - **Live demo** (`components/TalkToJessica.tsx`): a browser call with the
